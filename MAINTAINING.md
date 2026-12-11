@@ -35,7 +35,9 @@ npm run verify:remote    # 真实 cordis + typert 注册表（7/7）
 npm run check:docs       # 只跑文档链接
 ```
 
-CI（`.github/workflows/ci.yml`）在 Node 22/24 上跑 install → build → test → bundle id 契约 → tarball 内容检查。价目/节假表由 `prices.yml` 每周重生成，只有数据变化才提 PR。
+CI（`.github/workflows/ci.yml`）在 Node 22/24 上跑 install → build → test → bundle id 契约 → tarball 内容检查。价目/节假表由 `prices.yml` 每周重生成，只有**事实**变化（价格、日期）才动手 —— `capturedAt` / `fetchedAt` / `coverage.basis` 这类每次都变的 provenance 用 `git diff -I` 排除，否则每个安静的周一都会提一个只有时间戳的 PR。
+
+`prices.yml` 的最后一步会尝试开 PR。**这个仓库目前不允许 GitHub Actions 创建 PR**（`bennett-dsh/*` 下当前账号只有写权限、没有 admin，改不了那个设置），所以它退化成：分支推上去 + run 判绿 + job summary 里给「开 PR 的链接」。看到那条 `##[warning]could not open the PR automatically` 就点链接手动开 PR —— 数据不会自己进 `main`。管理员在 Settings → Actions → General 打开「Allow GitHub Actions to create and approve pull requests」之后，这条路径自动恢复成自动开 PR，不用改文件。
 
 价目表现在有两条来路，改抓取逻辑时两边一起改：`scripts/gen-prices.mjs`（发布用的内置表）与 `src/host/reference-refresh.js`（用户点「拉取最新定价」时的运行时拉取）。解析与校验只有一份，在 `src/host/reference-parse.js`；新增/改动页面解析规则就改它，两边自动同口径。运行时那次拉取**同时**抓节假年历（`holiday-cn`），两者一起换、一起落在 `<DSH_HOME>/cache/dsh-plugin-usage/reference/table.json`（读取时再跑一遍校验，不合格就当没有）。
 
