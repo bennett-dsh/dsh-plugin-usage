@@ -123,3 +123,27 @@ test('the settings namespace is the patch row id', () => {
   assert.ok(namespaces.length > 0, 'the plugin persists through settings.update');
   for (const ns of namespaces) assert.equal(ns, 'usage', 'settings.update must target the row id from the patch');
 });
+
+test('the client inject list names only packages this bundle actually uses', () => {
+  // `dsh.client.inject` is a load-ordering hint, and a name no host provides is
+  // silently ignored — which is how `@deepseek-ai/dsh-client-runtime` sat in this
+  // manifest for months after the package stopped existing (absent from both
+  // 0.2.2-rc.5 and 0.2.3-alpha.4). An allowlist turns "add another name" into a
+  // deliberate edit: these four are the client packages whose slots or services
+  // this bundle registers into or reads (`settings.section`, `settings.section.icon`,
+  // `conversation.composer.dock`, `plugins.detail.section`, the locale dictionary).
+  const ALLOWED = [
+    '@deepseek-ai/dsh-client-ui-settings',
+    '@deepseek-ai/dsh-client-locale',
+    '@deepseek-ai/dsh-client-ui-conversation',
+    '@deepseek-ai/dsh-client-ui-settings-general',
+  ];
+  const inject = (pkg.dsh && pkg.dsh.client && pkg.dsh.client.inject) || [];
+  assert.ok(inject.length > 0, 'the bundle declares its client dependencies');
+  assert.deepEqual(
+    [...inject].sort(),
+    [...ALLOWED].sort(),
+    'a new client inject needs a reason here — a name no host provides is silently ignored',
+  );
+  assert.equal(new Set(inject).size, inject.length, 'no duplicate inject names');
+});

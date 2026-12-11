@@ -3,6 +3,27 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.1] - 2026-12-12
+
+**跟随内核 `0.2.2-rc.5 → 0.2.3-alpha.4` 的对账版本。功能零改动**：跨的是一个次版本，alpha.2 的改动面很大（React 19、三个 client 包改动态插件包、settings 分组 slot、list slot 行根、`dsh-session` 拆包），逐条对过之后本插件不需要改代码。顺带把内置价目刷到当前、删掉一个假注入、并修掉「每周价目自动化连续三周变红」。
+
+### Changed
+
+- **内核基线抬到 `0.2.3-alpha.4`**（`dsh.verifiedAgainst`）。`engines.dsh` 与 `@deepseek-ai/cordis` 的 peer 范围不变。
+- **内置价目表刷新**：Zen 91 → **93** 行（表内共 **94** 个模型行），DeepSeek 官方仍是 2 行峰谷价。节假日历 90 天不变（2025–2027）。
+
+### Fixed
+
+- **每周价目流水线连续三周全红**（11-23 / 11-30 / 12-07）：数据其实抓成功了、分支也推上去了，但最后一步 `gh pr create` 被仓库设置拒绝 —— `GitHub Actions is not permitted to create or approve pull requests`，于是整个 run 判红。现在改为「尝试开 PR；被拒则把 run 判绿，并在 job summary 里给出开 PR 的链接」，同时保留「有变化才动手」的 `git diff -I` 判定（不把 `capturedAt` / `fetchedAt` / `basis` 的漂移当成数据变化）。开 PR 仍需要管理员在 Settings → Actions 里打开那个开关，届时自动开 PR 会恢复。
+- **删掉一个假注入**：`dsh.client.inject` 里的 `@deepseek-ai/dsh-client-runtime`。`0.2.2-rc.5` 与 `0.2.3-alpha.4` 的内核里都没有这个包，也没有任何插件注入它 —— 这类名字会被加载器静默忽略，所以它能一直待着。新增门禁：inject 必须是本 bundle 真用到的那四个 client 包，加名字要改测试。
+
+### Verified
+
+- `npm test` → **270/270**（新增 1 项 inject 白名单门）；`check-docs` 28 篇。
+- `npm run verify:typert` → 5 端点 OK；`npm run verify:remote` → 7/7 PASS（均跑在 `0.2.3-alpha.4` 的分发物上）。
+- 实机（实例 30848，外壳 `2.0.25-next`）：`usage/query` 13,125 次调用 / ¥244.29、`channel: remote`；`usage/pricing` 命中 `exact` 且周六按空闲档（`tier: off`）；`usage/refresh` 4,776 ms 拿到 94 个模型 + 90 天日历并落盘；客户端 combo 仍逐字节包含本仓库构建产物，`hostCallLong` 与「拉取最新定价」都在。
+- 逐条排除的迁移项：React 19（无 `ReactDOM` / `findDOMNode` / `defaultProps` / 字符串 ref / 无参 `useRef`，唯一回调 ref 返回 `undefined`）、`ui-slots/primitives/dockkit` 动态包化（只用 `ctx.slots`，不 import 这两个包）、`settings.general.*` 分组 slot（不替换内置行）、`[data-slot-item]` 行根与 `[data-slot-children]` 出口（CSS/JS 里 `data-slot` 选择器 0 处）、`useTheme` 标准 prop（不注入私有主题源）、`dsh-session` 拆包 / `session-data` 新包 / SQLite 每事件一行（只走 `sessionPersistence` 与 `session/event`，不 import 宿主包）、`sessionQuery.inspectSession` 与 `conversation.session.panel.indicator` 移除（0 处使用）。
+
 ## [0.7.0] - 2026-11-19
 
 **价目表不再只能等发版：任何用户都能在界面里一键把最新的价目与节假日历拉下来。** 这一次同时是两条管线的重构 —— 页面解析变成一条共享链路，峰谷分桶从折叠缓存里拿掉，于是「换历」从「全量重扫 441 个会话」变成「重建索引 12 ms」。没有新增按钮，没有定时任务，激活时不联网。
