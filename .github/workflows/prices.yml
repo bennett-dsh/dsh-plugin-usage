@@ -75,18 +75,49 @@ jobs:
           git add src/host/prices.js src/host/holidays.js
           git commit -m "chore(prices): refresh reference prices and holiday calendar"
           git push -u origin "$branch"
-          # A missing label otherwise fails the whole step AFTER the PR exists
-          # ("could not add label: 'automation' not found"), leaving no PR and a red run.
-          gh label create automation --description 'Created by the scheduled price refresh' --color 0e8a16 2>/dev/null || true
-          gh pr create \
-            --title "chore(prices): refresh reference prices and holiday calendar" \
-            --body "Automated refresh of \`src/host/prices.js\` and \`src/host/holidays.js\`.
 
-          Sources: opencode Zen (\`https://opencode.ai/v2/docs/console/models/\`),
-          DeepSeek official pricing (\`https://api-docs.deepseek.com/quick_start/pricing/\`),
-          holiday-cn (\`https://github.com/NateScarlet/holiday-cn\`).
+          # `gh pr create` needs the repository setting "Allow GitHub Actions to
+          # create and approve pull requests". It was OFF here and the maintainer
+          # account is not an admin of bennett-dsh/*, so the call failed with
+          # "GitHub Actions is not permitted to create or approve pull requests"
+          # on 2026-11-23, 11-30 and 12-07 — the data refresh had SUCCEEDED and the
+          # branch was pushed, yet the whole weekly run went red.
+          # So: try it, and when it is refused leave a GREEN run whose summary
+          # carries the one link a human needs. The branch is pushed either way,
+          # and the diff still gets its human review before it reaches main.
+          compare="https://github.com/bennett-dsh/dsh-plugin-usage/compare/main...$branch?expand=1"
+          # A missing label otherwise fails the step AFTER the PR exists
+          # ("could not add label: 'automation' not found").
+          gh label create automation --description 'Created by the scheduled price refresh' --color 0e8a16 2>/dev/null || true
+
+          cat > /tmp/pr-body.md <<'PRBODY'
+          Automated refresh of `src/host/prices.js` and `src/host/holidays.js`.
+
+          Sources: opencode Zen (`https://opencode.ai/v2/docs/console/models/`),
+          DeepSeek official pricing (`https://api-docs.deepseek.com/quick_start/pricing/`),
+          holiday-cn (`https://github.com/NateScarlet/holiday-cn`).
 
           Review the diff as a price change: a moved number is a change to every
           reference cost the plugin reports until the next refresh. The build and
-          the data gates (\`tests/price-data.test.js\`) already ran on this branch." \
-            --base main --head "$branch" --label automation
+          the data gates (`tests/price-data.test.js`) already ran on this branch.
+          PRBODY
+
+          if gh pr create --title "chore(prices): refresh reference prices and holiday calendar" \
+              --body-file /tmp/pr-body.md --base main --head "$branch" --label automation; then
+            echo "opened the price refresh pull request"
+            echo "### Price data moved → PR opened" >> "$GITHUB_STEP_SUMMARY"
+            echo "Branch \`$branch\` · PR created automatically." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::could not open the PR automatically (repository setting) — open it at $compare"
+            {
+              echo "### Price data moved — one manual step"
+              echo ""
+              echo "The refreshed data is pushed to \`$branch\`. This repo does not let"
+              echo "GitHub Actions open pull requests, so click through to review it:"
+              echo ""
+              echo "$compare"
+              echo ""
+              echo "To automate this, an admin enables Settings → Actions → General →"
+              echo "\"Allow GitHub Actions to create and approve pull requests\"."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
