@@ -41,12 +41,12 @@ jobs:
       - name: Install
         run: npm ci
 
-      # 发之前先打开真正的 tarball 验一遍（tools/audit-tarball.mjs）：
-      # 绿了才发，红则这一步失败、npm publish 不执行。
-      - name: Artifact audit
-        run: node tools/audit-tarball.mjs
-
       # `prepublishOnly` runs build + the full test suite + both contract gates
       # (the gates report SKIPPED when the harness asar is absent).
+      #
+      # 产物审计（tools/audit-tarball.mjs）已经在 `npm test` 里，而 `prepublishOnly`
+      # 是「先 build、再 npm test」，所以它必然跑在**有了 lib/ 之后**。不要在这里
+      # 单独加一步审计：本 workflow 没有 build 步骤，裸树上 pack 出来的 tarball 没有
+      # lib/，审计会以 ENOENT 失败（0.7.3 的第一次发布就栽在这里）。
       - name: Publish
         run: npm publish --provenance --access public
