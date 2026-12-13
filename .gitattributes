@@ -1,0 +1,16 @@
+# 换行契约：索引（以及 checkout 出来的工作区）一律 LF。
+#
+# 为什么必须写：仓库此前没有这个文件，而本机 core.autocrlf=true，于是 113 个跟踪
+# 文件里有 50 个落盘成 CRLF、.editorconfig 却声明 end_of_line=lf —— 同一件事两套
+# 说法。后果是「本地工作树 ↔ registry tarball」逐文件比对会多出假 diff（0.7.2 对账
+# 时 4 个：cordis.patch.yml / icon.svg / LICENSE / screenshots.json）。
+#
+# 发布产物本身一直是对的：git blob 是 LF，CI 在 Linux checkout 也是 LF。
+* text=auto eol=lf
+
+# 二进制：不要碰。
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
