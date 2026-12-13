@@ -59,3 +59,9 @@ jobs:
           grep -q 'lib/client/index.js' /tmp/pack.txt
           grep -q 'lib/host/index.js' /tmp/pack.txt
           grep -q 'cordis.patch.yml' /tmp/pack.txt
+
+      # 上面两步只看源码与 --dry-run 的输出；这一步打开真正的 tarball：
+      # 语法、裸导入白名单、宿主入口可 import、客户端自登记 id、patch 行、
+      # exports 里的每个字面路径。约 4 秒。
+      - name: Artifact audit
+        run: node tools/audit-tarball.mjs

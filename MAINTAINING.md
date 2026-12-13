@@ -30,12 +30,13 @@
 npm ci
 npm run build
 npm test                 # 单测 + 构建产物门 + 文档链接门
-npm run verify:typert    # 官方 loader 校验 typert 贡献（4 端点）
+node tools/audit-tarball.mjs  # 打开真正的 tarball 审计（约 4 s）
+npm run verify:typert    # 官方 loader 校验 typert 贡献（5 端点）
 npm run verify:remote    # 真实 cordis + typert 注册表（7/7）
 npm run check:docs       # 只跑文档链接
 ```
 
-CI（`.github/workflows/ci.yml`）在 Node 22/24 上跑 install → build → test → bundle id 契约 → tarball 内容检查。价目/节假表由 `prices.yml` 每周重生成，只有**事实**变化（价格、日期）才动手 —— `capturedAt` / `fetchedAt` / `coverage.basis` 这类每次都变的 provenance 用 `git diff -I` 排除，否则每个安静的周一都会提一个只有时间戳的 PR。
+CI（`.github/workflows/ci.yml`）在 Node 22/24 上跑 install → build → test → bundle id 契约 → tarball 内容检查 → **产物审计**（`tools/audit-tarball.mjs`：语法、裸导入白名单、宿主入口可 import、客户端自登记、patch 行、exports 路径；`publish.yml` 在 `npm publish` 前也跑同一条，红则不发）。价目/节假表由 `prices.yml` 每周重生成，只有**事实**变化（价格、日期）才动手 —— `capturedAt` / `fetchedAt` / `coverage.basis` 这类每次都变的 provenance 用 `git diff -I` 排除，否则每个安静的周一都会提一个只有时间戳的 PR。
 
 `prices.yml` 的最后一步会尝试开 PR。**这个仓库目前不允许 GitHub Actions 创建 PR**（`bennett-dsh/*` 下当前账号只有写权限、没有 admin，改不了那个设置），所以它退化成：分支推上去 + run 判绿 + job summary 里给「开 PR 的链接」。看到那条 `##[warning]could not open the PR automatically` 就点链接手动开 PR —— 数据不会自己进 `main`。管理员在 Settings → Actions → General 打开「Allow GitHub Actions to create and approve pull requests」之后，这条路径自动恢复成自动开 PR，不用改文件。
 
@@ -47,7 +48,7 @@ CI（`.github/workflows/ci.yml`）在 Node 22/24 上跑 install → build → te
 
 1. 确认 `CHANGELOG.md` 有本版定版段（Added / Changed / Fixed / Tests / Verified）。
 2. 改 `package.json` 的 `version`：只有**重大功能更新或重构**才抬次版本号（`0.x` 的 `x`），其余一律只抬补丁号（`z`）；纯文档、纯基线改动同样走补丁版。版本号绑的是**发布**，不是提交 —— 本机 link 安装刷新即可见到改动，`package.json` 留到真正要发那一刻再写。
-3. 跑完整验证：`npm test`、两个契约门；`docs/testing.md` 的实机清单逐项勾选。
+3. 跑完整验证：`npm test`、两个契约门、`node tools/audit-tarball.mjs`（必须 `RESULT: PASS`）；`docs/testing.md` 的实机清单逐项勾选。
 4. 提交并推 `main`；打 annotated tag `vX.Y.Z`（tag 必须等于 `package.json` 版本）。
 5. 推 tag → `release.yml` 建 GitHub Release（正文取 CHANGELOG 对应段）。
 6. **经批准后**发布 npm：Release 建好后 `publish.yml` 会走 OIDC 自动发（也可手动 `gh workflow run publish.yml`）；核对 `dist-tags.latest` 与 tarball 内容。若版本已存在，它会停在 `You cannot publish over the previously published versions` —— 预期行为，说明认证通过、只是不能重复发。手工退路：`npm publish --registry=https://registry.npmjs.org/ --access public`（需 `npm login` + 浏览器 2FA）。
@@ -59,11 +60,11 @@ CI（`.github/workflows/ci.yml`）在 Node 22/24 上跑 install → build → te
 
 DSH 升级后，按顺序做，不要先改代码：
 
-1. `npm run verify:typert` → 应仍是 4 端点 OK；
+1. `npm run verify:typert` → 应仍是 5 端点 OK；
 2. `npm run verify:remote` → 应仍是 7/7；
 3. `node scripts/fold-parity-fixture.mjs` → 重录 `tests/fixtures/token-usage-parity.json`；数值必须与旧 fixture 一致，只有 `provenance.version` / `recordedAt` 变化；**不要手改数字**；
 4. 跑 `npm test`；若有失败，先判断是契约变化还是环境（沙箱 spawn EPERM 不是代码问题）；
-5. 更新 `package.json` 的 `dsh.verifiedAgainst` 与 README / docs 的基线；`engines.dsh` 只在确实缩小支持范围时才收窄；
+5. 更新 `package.json` 的 `dsh.verifiedAgainst` 与 README / docs 的基线；`engines.dsh` 只在确实缩小支持范围时才收窄，且**上界一律写成 `x.y.z-0`**（写成正式版号会放行预发布、拒掉正式版，见 [经验 12](docs/experience/12-上界放行预发布却拒正式版.md)）；
 6. 在 `docs/experience/` 记录本次对账结论（版本、结果、差异）。
 
 ## 安装与升级的硬规矩

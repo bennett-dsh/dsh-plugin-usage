@@ -41,7 +41,12 @@ jobs:
       - name: Install
         run: npm ci
 
-      # `prepublishOnly` runs build + 250 tests + both contract gates
+      # 发之前先打开真正的 tarball 验一遍（tools/audit-tarball.mjs）：
+      # 绿了才发，红则这一步失败、npm publish 不执行。
+      - name: Artifact audit
+        run: node tools/audit-tarball.mjs
+
+      # `prepublishOnly` runs build + the full test suite + both contract gates
       # (the gates report SKIPPED when the harness asar is absent).
       - name: Publish
         run: npm publish --provenance --access public
