@@ -3,6 +3,24 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.2] - 2026-12-13
+
+**跟随内核 `0.2.3-alpha.4 → 0.3.0-rc.1` 的对账版本。插件代码零改动，动的三行版本声明 —— 而且是不动就会出事的那种**：`engines.dsh` 写成 `>=0.2.1-rc.3 <0.3.0` 时，`0.3.0-rc.1` 因为「预发布版数字序低于正式版」被放行，`0.3.0` 正式版却会被内核拒载。
+
+### Changed
+
+- **`engines.dsh`：`>=0.2.1-rc.3 <0.3.0` → `>=0.2.1-rc.3 <0.4.0-0`**。DSH 用 `semver.satisfies(runtimeVersion, range, { includePrerelease: true })` 判定（`@deepseek-ai/dsh-app-boot/lib/index.js:7987-7989`），所以上界只有写成 `<0.4.0-0` 才能同时放行 0.3.x 的预发布与正式版、又堵住 0.4.0 的预发布。
+- **`dsh.verifiedAgainst`：`0.2.3-alpha.4` → `0.3.0-rc.1`**。只抬基线，不缩小可安装范围。
+- **`@deepseek-ai/cordis` 的 peer 范围：`~4.1.0` → `~4.1.0 || ~4.2.0`**。0.3.0-rc.1 随包的是 4.2.0；`engines.dsh` 存在时 peer 不参与判门（`dsh-app-boot/lib/index.js:7992-7996`），但不该留一个与事实不符的说明。
+- **官方折叠对账重录**：按 fixture 自己的约定对 `0.3.0-rc.1` 重跑 `scripts/fold-parity-fixture.mjs`，`expected` 数值逐字节不变，只更新 provenance 里的版本与日期。
+
+### Verified
+
+- `npm test` → **270/270**；`check-docs` 28 篇。
+- `npm run verify:typert` → 5 端点 OK；`npm run verify:remote` → 7/7 PASS（均在 `0.3.0-rc.1` 的分发物上）。
+- 迁移向导逐项排除：从 0.2.3-alpha.4 走到 0.3.0-rc.1 跨 `v0.2.3-alpha.4`（20 项）与 `v0.3.0-alpha.1`（1 项，`rewind` 移除），无一项触及本插件使用的面（`sessionPersistence`、`session/event`、`Config` Schema、`ctx.typert.register`、client 的 `slots` / `locale` / `configForms`、patch 行 `usage`）。
+- 实机（实例 41560，外壳 `2.0.27-next`，内核 `0.3.0-rc.1`）：`[usage] client→host channel: native typert Remote (5 endpoints)`、`plugin.snapshot include:usage enabled:true`、`usage/query` 成对完成、`scan pass: 914 sessions`、`entry.patched include:usage failed:false`。
+
 ## [0.7.1] - 2026-12-12
 
 **跟随内核 `0.2.2-rc.5 → 0.2.3-alpha.4` 的对账版本。功能零改动**：跨的是一个次版本，alpha.2 的改动面很大（React 19、三个 client 包改动态插件包、settings 分组 slot、list slot 行根、`dsh-session` 拆包），逐条对过之后本插件不需要改代码。顺带把内置价目刷到当前、删掉一个假注入、并修掉「每周价目自动化连续三周变红」。
