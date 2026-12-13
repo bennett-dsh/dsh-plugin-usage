@@ -68,6 +68,17 @@ test('the manifest declares the harness build this plugin was verified against',
   assert.ok(m, `engines.dsh must stay a simple lower/upper range, got ${range}`);
   assert.ok(cmpVersion(declared, m[1]) >= 0, `verifiedAgainst ${declared} is below the floor ${m[1]}`);
   assert.ok(cmpVersion(declared, m[2]) < 0, `verifiedAgainst ${declared} is outside the ceiling ${m[2]}`);
+  // DSH matches with `includePrerelease: true` (app-boot/lib/index.js:7987-7989),
+  // so a ceiling written as `0.3.0` sorts *above* `0.3.0-rc.1` and admits the
+  // prerelease while refusing the release — exactly the shape 0.7.1 shipped, and
+  // it would have disabled the plugin the day 0.3.0 went stable. A ceiling only
+  // cuts cleanly when it is a `x.y.z-0` boundary: everything of that minor line,
+  // prereleases included, stays out.
+  assert.match(m[2], /^\d+\.\d+\.\d+-0$/, `engines.dsh ceiling must be a -0 boundary, got ${m[2]}`);
+  // The release form of the verified build has to be inside too: `0.3.0-rc.1`
+  // under the ceiling does not prove `0.3.0` is inside.
+  const releaseOfDeclared = declared.split('-')[0]
+  assert.ok(cmpVersion(releaseOfDeclared, m[2]) < 0, `engines.dsh ceiling ${m[2]} excludes the release form ${releaseOfDeclared}`);
 });
 
 test('live sessions are driven by the event feed, not by a poll', () => {
