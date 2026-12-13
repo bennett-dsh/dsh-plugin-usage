@@ -236,15 +236,18 @@ try {
   if (absent.length === 0) ok('every literal path in exports/main exists in the package')
   else fail('exports names files that are not shipped: ' + absent.join(', '))
 
-  // ---- 信息项（不判红）----------------------------------------------------
+  // ---- 8. README 的链接 ---------------------------------------------------
+  // 包里的 README 有两类读者：npmjs 页面（会把相对链接改写到仓库地址）和直接
+  // 读 tarball 的人（相对链接只能指向包内文件）。所以不随包发布的文档必须写成
+  // 绝对 URL，否则第二类读者撞死链。0.7.3 起这条判红。
   const readme = path.join(pkgDir, 'README.md')
   if (fs.existsSync(readme)) {
     const links = [...fs.readFileSync(readme, 'utf8').matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)]
       .map((match) => match[1])
       .filter((link) => !/^[a-z]+:/i.test(link) && !link.startsWith('#'))
     const missing = [...new Set(links.filter((link) => !fs.existsSync(path.join(pkgDir, link))))]
-    // npmjs 会把 README 的相对链接改写到仓库地址（阅读者不会遇到死链），所以只记录。
-    log('note', 'README relative links: ' + links.length + ', not shipped: ' + missing.length + (missing.length ? ' → ' + missing.join(', ') : ''))
+    if (missing.length === 0) ok('every relative README link resolves inside the package (' + links.length + ' links)')
+    else fail('README links to files that are not shipped (use an absolute URL): ' + missing.join(', '))
   }
 } catch (error) {
   // 任何一处抛出的异常都要留成证据，而不是静默变成一次「退出码 1、没有输出」。

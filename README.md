@@ -50,7 +50,7 @@
 升级同理（桌面端在插件页点更新，CLI 用 `update`）。卸载：`dsh plugin --profile <name> remove dsh-plugin-usage`。
 
 > `desktop` profile 由 Electron 应用独占，不能用 `dsh plugin --profile desktop` 操作；桌面端请走插件页。
-> 安装后核对产物与重启规则见 [MAINTAINING.md](MAINTAINING.md#安装与升级的硬规矩)。
+> 安装后核对产物与重启规则见 [MAINTAINING.md](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/MAINTAINING.md#安装与升级的硬规矩)。
 
 ## 配置
 
@@ -78,8 +78,8 @@
 
 DeepSeek 的两个型号按高峰/空闲两档计价：**北京时间周一至周五（不含中国法定节假日）9:00-12:00、14:00-18:00 为高峰时段；其余时段，包括周末及中国法定节假日全天均为空闲时段。**
 
-> 仪表盘参考成本卡里的 ¥ / $ 切换只影响当前浏览器（`localStorage`），不改 `currency`。当前内核不会为本插件自动生成配置页：`prices` / `matchMap` 的界面入口是仪表盘的「定价匹配」，要改 `currency` 默认值或手写 `prices`，编辑 profile 的 `cordis.patch.yml` 里 `usage` 行的 `config`（详见 [配置项](docs/guide/configuration.md)）。
-> 改 `locale/*.json` 的插件标题/描述需要**重启应用**（宿主启动时读取）；改客户端界面字典刷新页面即可。详见 [配置项](docs/guide/configuration.md)。
+> 仪表盘参考成本卡里的 ¥ / $ 切换只影响当前浏览器（`localStorage`），不改 `currency`。当前内核不会为本插件自动生成配置页：`prices` / `matchMap` 的界面入口是仪表盘的「定价匹配」，要改 `currency` 默认值或手写 `prices`，编辑 profile 的 `cordis.patch.yml` 里 `usage` 行的 `config`（详见 [配置项](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/guide/configuration.md)）。
+> 改 `locale/*.json` 的插件标题/描述需要**重启应用**（宿主启动时读取）；改客户端界面字典刷新页面即可。详见 [配置项](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/guide/configuration.md)。
 
 ## 数据来源与口径
 
@@ -109,11 +109,11 @@ DeepSeek 的两个型号按高峰/空闲两档计价：**北京时间周一至�
 
 ## 文档
 
-公开文档库在 [docs/](docs/README.md)：设计取舍、装配契约、配置、故障排查、版本兼容、项目经验。维护者作业手册在 [MAINTAINING.md](MAINTAINING.md)，路线图/决策/调研等私有材料在 `docs-private/`（只有入口 README 入库）。
+公开文档库在 [docs/](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/README.md)：设计取舍、装配契约、配置、故障排查、版本兼容、项目经验。维护者作业手册在 [MAINTAINING.md](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/MAINTAINING.md)，路线图/决策/调研等私有材料在 `docs-private/`（只有入口 README 入库）。
 
-- [设计说明](docs/design.md) · [装配契约](docs/reference/architecture.md) · [原生对齐记录](docs/reference/native-alignment.md)
-- [配置项](docs/guide/configuration.md) · [故障排查](docs/guide/troubleshooting.md) · [验收记录](docs/testing.md)
-- [更新日志](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md) · [安全策略](SECURITY.md)
+- [设计说明](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/design.md) · [装配契约](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/reference/architecture.md) · [原生对齐记录](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/reference/native-alignment.md)
+- [配置项](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/guide/configuration.md) · [故障排查](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/guide/troubleshooting.md) · [验收记录](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/testing.md)
+- [更新日志](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/CHANGELOG.md) · [贡献指南](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/CONTRIBUTING.md) · [安全策略](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/SECURITY.md)
 
 ## 开发
 

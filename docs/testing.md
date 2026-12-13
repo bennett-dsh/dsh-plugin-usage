@@ -2,10 +2,10 @@
 
 > 自动化门 + 两个原生契约门 + 发布前检查。每次发版把结果补进文末的验收表。
 
-## 自动化门（四层）
+## 自动化门（五层）
 
 `npm test` 先跑 `pretest`（`npm run build`），再执行
-`node --test tests/*.test.js tests/*.test.cjs && node tools/check-docs.mjs`。四层分工：
+`node --test tests/*.test.js tests/*.test.cjs && node tools/check-docs.mjs && node tools/audit-tarball.mjs`。五层分工：
 
 | 层 | 覆盖什么 | 失败会长什么样 |
 | --- | --- | --- |
@@ -13,6 +13,7 @@
 | `tests/dialog.test.cjs` | **构建产物**里的定价弹窗：真实 bundle + 假宿主，75 项 | `CHECK(S) FAILED` 并列出名字 |
 | `tests/fold-parity.test.js` | 事件 fold 与官方 `tokenUsage` 投影的**对账** | 四个计数不相等 |
 | `node tools/check-docs.mjs` | 公开文档的相对链接与锚点 | 列出失效链接 |
+| `node tools/audit-tarball.mjs` | **真正的 tarball**（自己 pack + 解包）：语法、裸导入白名单、宿主入口可 import、客户端自登记、patch 行、exports 路径、README 链接 | `FAIL …` + `RESULT: N failure(s)`，退出码 1 |
 
 `tests/client-bundle-id.test.js` 用 `execFileSync(..., { stdio: 'pipe' })` 跑真实的
 `scripts/build-client.js`；`tests/client-detail-section.test.js` 加载构建产物、直接渲染求星行，
@@ -22,7 +23,7 @@
 
 | 命令 | 做什么 | 缺 asar 时 |
 | --- | --- | --- |
-| `npm run verify:typert` | 从本机 `resources/app.asar` 取出官方 `validateTypertManifest`，对贡献跑一遍（4 个端点） | 明确 `SKIPPED`（exit 0），不假装通过 |
+| `npm run verify:typert` | 从本机 `resources/app.asar` 取出官方 `validateTypertManifest`，对贡献跑一遍（5 个端点） | 明确 `SKIPPED`（exit 0），不假装通过 |
 | `npm run verify:remote` | 取出真实的 cordis + typert 注册表 + protocol + zod，在进程里跑本插件的注册路径，7 项检查 | 同上 |
 
 `verify:remote` 不只验「能挂上」：它还**反向**验证「激活期一次性探测 `ctx.get('typert')`
@@ -61,12 +62,15 @@ node scripts/fold-parity-fixture.mjs [path/to/app.asar]
 2. `npm test` —— 在 CI 或非沙箱环境跑；沙箱内按上面的读法记录；
 3. `npm run verify:typert` + `npm run verify:remote` —— 两个原生契约门；
 4. DSH 升级过就重跑 `scripts/fold-parity-fixture.mjs`，再跑 `tests/fold-parity.test.js`；
-5. `node tools/check-docs.mjs`（已接进 `npm test`）—— 文档相对链接与锚点。
+5. `node tools/check-docs.mjs`（已接进 `npm test`）—— 文档相对链接与锚点；
+6. `node tools/audit-tarball.mjs`（已接进 `npm test`）—— 打开真正的 tarball 审计。
 
 ## 验收表
 
 | 版本 | 内核 | 自动化 | 记录 |
 | --- | --- | --- | --- |
+| 0.7.3（2026-12-13 定版） | 0.3.0-rc.1 | 270/270；`check-docs` 29 篇；产物审计 PASS；`verify:typert` 5 端点；`verify:remote` 7/7 | `CHANGELOG.md` 0.7.3 |
+| 0.7.2（2026-12-13 对账） | 0.3.0-rc.1 | 270/270；`check-docs` 29 篇；`verify:typert` 5 端点；`verify:remote` 7/7；fold-parity 重录数值逐字节不变 | `CHANGELOG.md` 0.7.2 |
 | 0.6.1（2026-11-14 对账） | 0.2.2-rc.3 | 250/250；`verify:typert` 4 端点 OK；`verify:remote` 7/7；fold-parity 重录数值不变 | `CHANGELOG.md` 0.6.1 |
 | 0.6.0（2026-11-05 定版） | 0.2.2-rc.1 | 250 项（沙箱 247 + 3 项 EPERM；可写环境 `npm test` 250/250）；`verify:typert` 4 端点 OK；`verify:remote` 7/7 | `CHANGELOG.md` 0.6.0 |
 | 0.5.1（2026-11-05） | 0.2.2-rc.1 | 238 项（沙箱 235 + 3 项 EPERM）；两个契约门通过 | `CHANGELOG.md` 0.5.1 |

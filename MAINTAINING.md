@@ -29,8 +29,8 @@
 ```sh
 npm ci
 npm run build
-npm test                 # 单测 + 构建产物门 + 文档链接门
-node tools/audit-tarball.mjs  # 打开真正的 tarball 审计（约 4 s）
+npm test                 # 五层：单测 + 构建产物门 + 文档链接 + 产物审计
+node tools/audit-tarball.mjs  # 只跑产物审计（已包含在 npm test 里，约 4 s）
 npm run verify:typert    # 官方 loader 校验 typert 贡献（5 端点）
 npm run verify:remote    # 真实 cordis + typert 注册表（7/7）
 npm run check:docs       # 只跑文档链接

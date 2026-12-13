@@ -50,7 +50,7 @@ The plugin is published on npm as `dsh-plugin-usage` (see [registry.npmjs.org](h
 Upgrade the same way (the desktop plugin page offers Update; the CLI has `update`). Uninstall: `dsh plugin --profile <name> remove dsh-plugin-usage`.
 
 > The `desktop` profile is owned by the Electron app and cannot be driven with `dsh plugin --profile desktop`; use the plugin page instead.
-> For artifact verification and restart rules see [MAINTAINING.md](MAINTAINING.md#安装与升级的硬规矩).
+> For artifact verification and restart rules see [MAINTAINING.md](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/MAINTAINING.md#安装与升级的硬规矩).
 
 ## Configuration
 
@@ -78,8 +78,8 @@ Reference candidates are grouped by source: **DeepSeek official** and **opencode
 
 DeepSeek's two models bill by peak/off-peak: **Beijing time, Monday to Friday (excluding Chinese public holidays), 09:00–12:00 and 14:00–18:00 are peak; all other times, including weekends and public holidays all day, are off-peak.**
 
-> The ¥ / $ switch on the reference-cost card only affects the current browser (`localStorage`); it does not rewrite `currency`. This kernel does not auto-generate a configuration page for this plugin: use the dashboard's Price matching dialog for `prices` / `matchMap`; to change the default `currency` or hand-write `prices`, edit the `config` of the `usage` row in the profile's `cordis.patch.yml` (see [Configuration](docs/guide/configuration.md)).
-> Editing a plugin title/description in `locale/*.json` needs an **app restart** (the host reads it at startup); editing the client UI dictionary only needs a page refresh. See [Configuration](docs/guide/configuration.md).
+> The ¥ / $ switch on the reference-cost card only affects the current browser (`localStorage`); it does not rewrite `currency`. This kernel does not auto-generate a configuration page for this plugin: use the dashboard's Price matching dialog for `prices` / `matchMap`; to change the default `currency` or hand-write `prices`, edit the `config` of the `usage` row in the profile's `cordis.patch.yml` (see [Configuration](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/guide/configuration.md)).
+> Editing a plugin title/description in `locale/*.json` needs an **app restart** (the host reads it at startup); editing the client UI dictionary only needs a page refresh. See [Configuration](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/guide/configuration.md).
 
 ## Data source and accounting
 
@@ -109,11 +109,11 @@ The plugin folds usage events already persisted in DSH session logs; it does not
 
 ## Documentation
 
-The public documentation library lives in [docs/](docs/README.md): design trade-offs, assembly contracts, configuration, troubleshooting, compatibility and project experience. The maintainer handbook is [MAINTAINING.md](MAINTAINING.md); private material (roadmap, decisions, research) lives in `docs-private/` (only its entry README is tracked).
+The public documentation library lives in [docs/](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/README.md): design trade-offs, assembly contracts, configuration, troubleshooting, compatibility and project experience. The maintainer handbook is [MAINTAINING.md](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/MAINTAINING.md); private material (roadmap, decisions, research) lives in `docs-private/` (only its entry README is tracked).
 
-- [Design](docs/design.md) · [Architecture](docs/reference/architecture.md) · [Native alignment](docs/reference/native-alignment.md)
-- [Configuration](docs/guide/configuration.md) · [Troubleshooting](docs/guide/troubleshooting.md) · [Testing](docs/testing.md)
-- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+- [Design](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/design.md) · [Architecture](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/reference/architecture.md) · [Native alignment](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/reference/native-alignment.md)
+- [Configuration](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/guide/configuration.md) · [Troubleshooting](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/guide/troubleshooting.md) · [Testing](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/docs/testing.md)
+- [Changelog](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/CHANGELOG.md) · [Contributing](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/CONTRIBUTING.md) · [Security](https://github.com/bennett-dsh/dsh-plugin-usage/blob/main/SECURITY.md)
 
 ## Development
 

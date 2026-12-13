@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-usage",
   "description": "Token 用量统计：按天/自定义范围查看 Token、调用次数与参考成本，支持模型筛选、定价匹配与年度热力图 · Token usage statistics for DeepSeek Harness",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -82,7 +82,7 @@
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('lib', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc -p tsconfig.json && node scripts/build-client.js",
-    "test": "node --test tests/*.test.js tests/*.test.cjs && node tools/check-docs.mjs",
+    "test": "node --test tests/*.test.js tests/*.test.cjs && node tools/check-docs.mjs && node tools/audit-tarball.mjs",
     "prices": "node scripts/gen-prices.mjs",
     "watch": "tsc -p tsconfig.json --watch",
     "check:docs": "node tools/check-docs.mjs",

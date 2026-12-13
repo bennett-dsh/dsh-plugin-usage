@@ -3,6 +3,22 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.3] - 2026-12-13
+
+**还掉两处「简单但会复发」的欠账：产物审计进了 `npm test`，README 里不随包发布的链接改成绝对 URL。插件功能零改动。**
+
+### Changed
+
+- **`npm test` 增加第五层：`node tools/audit-tarball.mjs`**。它会自己 `npm pack` + 解包再审计（约 4 s），校验的是**用户拿到的那个 tarball**：`lib/*.js` 全部 `node --check`、裸导入白名单（含副作用式与动态 `import`）、宿主入口可 `import` 并导出 `apply`/`inject`/`Config`、客户端自登记 id 与工厂形状、patch 行、`exports` 里的每个字面路径。此前它只在 `ci.yml` / `publish.yml` 里跑。
+- **README 的中英两版各 14 处链接改为 GitHub 绝对 URL**：`MAINTAINING.md`、`CHANGELOG.md`、`CONTRIBUTING.md`、`SECURITY.md`、`docs/**`。直接读 tarball 的人不再撞相对路径；npmjs 页面本来会把相对链接改写到仓库地址，所以页面读者无感。仍留在包内的 `LICENSE` / `README.md` / `README.en.md` 保持相对链接不变。
+- **审计新增一条判红**：README 的相对链接必须能解析到包内文件。0.7.2 时这一项只是 `note`（11 个不达标），现在不过即红。
+
+### Verified
+
+- `npm test` 一条命令跑完五层：**270/270** 单测 + `check-docs` 29 篇 + 产物审计 `RESULT: PASS`。
+- 审计的反向验收（三种破坏都必须红）：副作用式 `import 'left-pad'`、动态 `import("…")`、删掉 patch 行。
+- 发布后 registry `0.7.3` 与本地工作树逐文件比对。
+
 ## [0.7.2] - 2026-12-13
 
 **跟随内核 `0.2.3-alpha.4 → 0.3.0-rc.1` 的对账版本。插件代码零改动，动的三行版本声明 —— 而且是不动就会出事的那种**：`engines.dsh` 写成 `>=0.2.1-rc.3 <0.3.0` 时，`0.3.0-rc.1` 因为「预发布版数字序低于正式版」被放行，`0.3.0` 正式版却会被内核拒载。
