@@ -3,6 +3,23 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.4] - 2026-12-15
+
+**跟随内核 `0.3.0-rc.1 → 0.3.0-rc.2` 的基线对账版本。插件代码与 `engines.dsh` 均未改动**：现行范围 `>=0.2.1-rc.3 <0.4.0-0` 已覆盖 rc.2 与将来的 0.3.0 正式版（semver 7.8.5 实测：rc.2 → true、0.3.0 → true、0.4.0-rc.1 → false）。
+
+### Changed
+
+- **`dsh.verifiedAgainst`：`0.3.0-rc.1` → `0.3.0-rc.2`**（桌面外壳 `2.0.28-next`）。这是声明、不是闸门：在 rc.2 的分发物里扫了 `@deepseek-ai` 下 1,304 个 js，`verifiedAgainst` 出现 0 次。
+- **折叠对账 fixture 重录**：对 rc.2 的 `@deepseek-ai/dsh-token-meter` 重跑 `scripts/fold-parity-fixture.mjs`，`expected` 数值逐字节不变，只更新 provenance（`0.3.0-rc.1` → `0.3.0-rc.2`、日期）。
+- 文档基线字样同步：README 中英各 1 处、`docs/reference/compatibility.md`（基线表 + 兼容矩阵加一行）、`docs/reference/native-alignment.md`、`docs/testing.md` 验收表。
+
+### Verified
+
+- 迁移向导新增的两项都属 Computer use：`v0.3.0-rc.1/cua-bundle-retired`、`v0.3.0-rc.2/cua-native-cleanup`；不触及本插件使用的任何面。
+- 实机（内核 `0.3.0-rc.2`、外壳 `2.0.28-next`，实例 30347）：整份日志**无拒载/跳过/不兼容记录**；`plugin.snapshot include:usage enabled:true fiberPhase:"active"`；`[usage] client→host channel: native typert Remote (5 endpoints)`；`scan pass: 953 sessions, 952 from cache, 1 folded`（随后一次 `953 sessions, 953 from cache, 0 folded`）；`usage/query` 请求成对完成；`entry.patched include:usage failed:false`。
+- `npm test` → **270/270**；`check-docs` 29 篇；产物审计 `RESULT: PASS`；`verify:typert` → 5 端点 OK；`verify:remote` → 7/7 PASS。
+- 依赖未变：cordis 4.2.0 / schemastery 3.20.0 / React 19.3.1。
+
 ## [0.7.3] - 2026-12-13
 
 **还掉两处「简单但会复发」的欠账：产物审计进了 `npm test`，README 里不随包发布的链接改成绝对 URL。插件功能零改动。**

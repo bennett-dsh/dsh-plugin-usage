@@ -10,7 +10,7 @@
 | 项 | 值 |
 |---|---|
 | 首次取证 | `0.2.1-rc.3` |
-| 当前基线 | `0.3.0-rc.1`（2026-12-13 对账：`verify:typert` → 5 端点 OK；`verify:remote` → 7/7；fold-parity 重录数值逐字节不变。0.7.2 代码零改动） |
+| 当前基线 | `0.3.0-rc.2`（2026-12-15 对账：`verify:typert` → 5 端点 OK；`verify:remote` → 7/7；fold-parity 重录数值逐字节不变。0.7.4 代码零改动） |
 | `engines.dsh` | `>=0.2.1-rc.3 <0.4.0-0` —— rc.3 也验证过，不因抬基线而缩小可安装范围；上界的 `-0` 后缀用于堵住 0.4.0 的预发布（见 [compatibility.md](compatibility.md)） |
 
 ---
