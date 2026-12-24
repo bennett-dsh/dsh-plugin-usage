@@ -45,7 +45,7 @@
 浏览器半 → 宿主半有两条常驻通道，不是二选一：
 
 1. **原生 typert Remote**（优先）：`src/host/typert.js` 注册一份贡献并提供同名接收方服务，
-   `namespace` 必须是包名；客户端 `remote.$mount` 后经 `ctx.get('remote.dsh-plugin-usage')` 调用。
+   `namespace` 必须是包名；客户端 `remote.$mount` 后经 `ctx.get('remote:dsh-plugin-usage')` 调用（0.4+ 冒号键；旧宿主回退 `remote.dsh-plugin-usage`）。
    贡献形状、strict codec、`typertRemote` 绑定逐条取自分发物，由 `npm run verify:typert`
    用官方 `validateTypertManifest` 校验。
 2. **Fetch 兜底**：`connection.fetch.register` 在共享 `/api` 通道上挂

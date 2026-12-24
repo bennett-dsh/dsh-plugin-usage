@@ -69,6 +69,7 @@ node scripts/fold-parity-fixture.mjs [path/to/app.asar]
 
 | 版本 | 内核 | 自动化 | 记录 |
 | --- | --- | --- | --- |
+| 0.7.5（2026-12-24 本地测试版） | 0.4.0-alpha.1 | 270/270；`check-docs` 29 篇；产物审计 PASS；宿主实机 contract/query/prices 通过；官方 `validateTypertManifest` 5 端点；真实 cordis 4.2.2-alpha.3 注册与客户端 4 槽位注册通过 | `CHANGELOG.md` 0.7.5 |
 | 0.7.4（2026-12-15 定版） | 0.3.0-rc.2 | 270/270；`check-docs` 29 篇；产物审计 PASS；`verify:typert` 5 端点；`verify:remote` 7/7；fold-parity 重录数值逐字节不变 | `CHANGELOG.md` 0.7.4 |
 | 0.7.3（2026-12-13 定版） | 0.3.0-rc.1 | 270/270；`check-docs` 29 篇；产物审计 PASS；`verify:typert` 5 端点；`verify:remote` 7/7 | `CHANGELOG.md` 0.7.3 |
 | 0.7.2（2026-12-13 对账） | 0.3.0-rc.1 | 270/270；`check-docs` 29 篇；`verify:typert` 5 端点；`verify:remote` 7/7；fold-parity 重录数值逐字节不变 | `CHANGELOG.md` 0.7.2 |

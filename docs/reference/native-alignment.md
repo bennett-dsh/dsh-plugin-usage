@@ -10,8 +10,8 @@
 | 项 | 值 |
 |---|---|
 | 首次取证 | `0.2.1-rc.3` |
-| 当前基线 | `0.3.0-rc.2`（2026-12-15 对账：`verify:typert` → 5 端点 OK；`verify:remote` → 7/7；fold-parity 重录数值逐字节不变。0.7.4 代码零改动） |
-| `engines.dsh` | `>=0.2.1-rc.3 <0.4.0-0` —— rc.3 也验证过，不因抬基线而缩小可安装范围；上界的 `-0` 后缀用于堵住 0.4.0 的预发布（见 [compatibility.md](compatibility.md)） |
+| 当前基线 | `0.4.0-alpha.1`（2026-12-24 对账：官方 `validateTypertManifest` 5 端点 OK；真实 cordis 4.2.2-alpha.3 + dsh-typert-registry 0.4.0-alpha.1 注册通过；客户端 4 槽位注册通过；宿主实机 contract/query/prices 通过；270/270 单测） |
+| `engines.dsh` | `>=0.2.1-rc.3 <0.5.0-0` —— rc.3 也验证过，不因抬基线而缩小可安装范围；上界的 `-0` 后缀用于放行 0.4.x 预发布并堵住 0.5.0 的预发布（见 [compatibility.md](compatibility.md)） |
 
 ---
 
@@ -44,8 +44,8 @@
 2. 每条 invocation 要 `id/service/namespace/method`；参数 `source` 只允许 `json`/`lookup`，
    **参数与结果都必须是 strict codec**：`mode === 'strict'` + 非空 `typeSymbol` + `create()`；
    结果还要给 `encode`（`requireStrictCodec`；没有 encode 时 gateway 会跳过自己的结果处理）。
-3. `namespace` **必须是包名**：client 侧服务键 `remote.<namespace>`
-   （`dsh-api-gateway` client 的 `remoteServiceKey`）。写成端点名会挂载成功但永远调不到。
+3. `namespace` **必须是包名**：0.4 起 client 侧服务键是 `remote:<namespace>`（旧宿主为
+   `remote.<namespace>`；`dsh-api-gateway` client 的 `remoteServiceKey`）。写成端点名会挂载成功但永远调不到。
 4. **接收方服务**：gateway 按 `descriptor.service` 在接收方 ctx 上解析服务，并逐字段核对
    `typertRemote` 绑定（`service` = 实例本身 / `serviceKey` = 包名 / `namespace` = 包名）。
    所以 `registerTypert` 先 `ctx.provide('dsh-plugin-usage', receiver)`（取不到时退回
@@ -62,8 +62,8 @@ calls ctx.typert.register(contribution) directly"），不需要新增运行时�
 1. 提供服务用 **`ctx.provide(name, value)`**（cordis `Context.provide`，"Register a service
    implementation owned by the current fiber… returns a disposer"）。`ctx.reflect` 是 `Service`
    构造器内部的门面，插件 ctx 上不一定取得到 —— 它只作为受保护的回退。
-2. 客户端取 Remote 用 **`ctx.get('remote.<包名>')`**（gateway 按 `remoteServiceKey(namespace)`
-   建的服务键）；`ctx.remote[包名]` 是旧形状，且属性访问在严格代理上**会抛**，只能作为受
+2. 客户端取 Remote 用 **`ctx.get('remote:<包名>')`**（0.4+；旧宿主回退 `ctx.get('remote.<包名>')`，
+   gateway 按 `remoteServiceKey(namespace)` 建的服务键）；`ctx.remote[包名]` 是旧形状，且属性访问在严格代理上**会抛**，只能作为受
    保护的次选。
 3. **不要在激活期一次性探测 `ctx.get('typert')`**：cordis 的 `get` 只返回
    **提供方 fiber 已激活**的服务（`Context.get` → `_getImpl` 里 `if (strict && impl.fiber.state

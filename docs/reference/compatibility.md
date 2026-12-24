@@ -7,24 +7,29 @@
 
 | 项 | 值 |
 | --- | --- |
-| 插件版本 | **0.7.4**（2026-12-15 对账；npm 发布前） |
-| Harness 内核 | **0.3.0-rc.2**（桌面外壳 `2.0.28-next`） |
-| `dsh.verifiedAgainst` | `0.3.0-rc.2` |
-| `engines.dsh` | `>=0.2.1-rc.3 <0.4.0-0` |
+| 插件版本 | **0.7.5**（2026-12-24 对账；本地测试版） |
+| Harness 内核 | **0.4.0-alpha.1**（cordis 4.2.2-alpha.3 / schemastery 3.20.2-alpha.3） |
+| `dsh.verifiedAgainst` | `0.4.0-alpha.1` |
+| `engines.dsh` | `>=0.2.1-rc.3 <0.5.0-0` |
 | `engines.node` | `>=22` |
 
 `engines.dsh` 不随基线一起收紧：`0.2.1-rc.3` 也验证过，抬 `verifiedAgainst` 只表示「更新的
 构建上验过」，不缩小可安装范围。DSH 判定时用 `includePrerelease: true`，rc 版本落在区间内。
 
-**上界写成 `<0.4.0-0` 不是笔误**：`semver.satisfies('0.3.0', range, { includePrerelease: true })`
-在 `range = ">=0.2.1-rc.3 <0.3.0"` 下为 `false` —— 数字序上 `0.3.0-rc.1 < 0.3.0`，所以旧上界放行
-的是预发布版、拒掉的偏偏是正式版。`<0.4.0-0` 同时满足三件事：放行 0.3.x 的预发布、放行
-`0.3.0` 正式版、堵住 `0.4.0-*`（0.x 的次版本就是破坏性边界）。
+**上界写成 `<0.5.0-0` 不是笔误**：`0.4.0-alpha.1` 已在隔离 profile 实机验证，把上界放到
+`<0.5.0-0` 同时放行 0.4.x 的预发布与 `0.4.0` 正式版、堵住 `0.5.0-*`（0.x 的次版本就是
+破坏性边界）。此前 `<0.4.0-0` 正是 0.7.4 被 0.4 alpha 拒载的原因。
+
+0.4.0-alpha.1 的 gateway 把 Remote 关联服务键从 `remote.<namespace>` 改为 `remote:<namespace>`
+（cordis 4.2.2-alpha.3 仍把旧点号键归一化为冒号，但该兼容层将在后续破坏性发布移除）。
+本插件客户端优先读取 `remote:<namespace>`，读不到再回退旧 `remote.<namespace>`，同时覆盖
+0.4 与更早宿主。
 
 ## 兼容矩阵
 
 | 内核 | 设置页仪表盘 | 导航图标 | 输入区 pill | 详情页求星行 | 说明 |
 | --- | --- | --- | --- | --- | --- |
+| 0.4.0-alpha.1 | ✅ | ✅ 官方槽位 | ✅ | ✅ | 当前验证基线（2026-12-24 对账；宿主实机 contract/query/prices 通过，客户端模块加载与 4 个槽位注册通过；页面实点待用户验收） |
 | 0.3.0-rc.2 | ✅ | ✅ 官方槽位 | ✅ | ✅ | 当前验证基线（2026-12-15 对账，代码零改动；React 19.3.1 / cordis 4.2.0） |
 | 0.3.0-rc.1 | ✅ | ✅ 官方槽位 | ✅ | ✅ | 上一基线（0.7.2 / 0.7.3 发布时；2026-12-13 对账，代码零改动） |
 | 0.2.3-alpha.4 | ✅ | ✅ 官方槽位 | ✅ | ✅ | 上一基线（0.7.1 发布时） |
@@ -48,7 +53,7 @@
 
 ## DSH 升级对账清单
 
-1. `npm run verify:typert` —— 官方 `validateTypertManifest` 接受贡献（4 端点）；
+1. `npm run verify:typert` —— 官方 `validateTypertManifest` 接受贡献（5 端点）；
 2. `npm run verify:remote` —— 真实 cordis + typert 注册表下 7/7，含「激活期一次性探测必然失败」
    的反向验证；
 3. 重跑 `node scripts/fold-parity-fixture.mjs`，再跑 `tests/fold-parity.test.js`；

@@ -16,7 +16,8 @@
  *    declares it;
  *  · every invocation carries `id/service/namespace/method`;
  *  · `namespace` MUST be the package name: the client-side service key is
- *    `remote.<namespace>` (@deepseek-ai/dsh-api-gateway client `remoteServiceKey`),
+ *    `remote:<namespace>` since 0.4, `remote.<namespace>` on older hosts
+ *    (@deepseek-ai/dsh-api-gateway client `remoteServiceKey`),
  *    so an endpoint name here means a service nobody can reach;
  *  · every parameter is `source: 'json'` or `'lookup'`, and each parameter and
  *    the result must be a STRICT codec (`mode: 'strict'`, non-empty

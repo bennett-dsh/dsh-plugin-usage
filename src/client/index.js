@@ -1802,15 +1802,21 @@ function remoteCall(scope, method, args) {
   const endpoint = slash === -1 ? name : name.slice(slash + 1)
   const camel = endpoint.replace(/-([a-z])/g, (m, c) => c.toUpperCase())
   for (const service of [USAGE_REMOTE_NAMESPACE, 'usage']) {
-    // `ctx.get('remote.<namespace>')` is the service key the gateway creates per
-    // face (dsh-api-gateway client: remoteServiceKey). The `remote[namespace]`
-    // property is the older shape and throws on the strict proxy, so it is a
-    // guarded second choice.
+    // DSH 0.4 keys each Remote face as `remote:<namespace>` (dsh-api-gateway
+    // client: remoteServiceKey). Older hosts keyed it `remote.<namespace>`.
+    // Try the new spelling first, then the legacy one so the same build still
+    // serves every host in engines.dsh; cordis 4.2.2-alpha.3 additionally
+    // normalizes the legacy key during its transition window. The
+    // `remote[namespace]` property is the older shape and throws on the strict
+    // proxy, so it is a guarded last choice.
     let namespace = null
-    try {
-      namespace = scope.get('remote.' + service)
-    } catch (e) {
-      namespace = null
+    for (const key of ['remote:' + service, 'remote.' + service]) {
+      try {
+        namespace = scope.get(key)
+      } catch (e) {
+        namespace = null
+      }
+      if (namespace) break
     }
     if (!namespace) {
       try {

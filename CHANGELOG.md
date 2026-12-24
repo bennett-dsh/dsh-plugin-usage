@@ -3,6 +3,23 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.5] - 2026-12-24
+
+**跟随内核 `0.3.0-rc.2 → 0.4.0-alpha.1` 的兼容版本：放宽 `engines.dsh` 上界并迁移 Remote 关联服务键。插件 API 面经 0.4 实机验证，无需重写。**
+
+### Changed
+
+- **`engines.dsh`：`>=0.2.1-rc.3 <0.4.0-0` → `>=0.2.1-rc.3 <0.5.0-0`**。原上界把 `0.4.0-*` 全部排除，DSH 0.4.0-alpha.1 会以 `incompatible-version` 拒载本插件；现放行 0.4.x 预发布与 `0.4.0` 正式版，仍堵住 `0.5.0-*`。
+- **`dsh.verifiedAgainst`：`0.3.0-rc.2` → `0.4.0-alpha.1`**；`@deepseek-ai/cordis` peer 范围增加 `~4.2.2-alpha.3`（0.4.0-alpha.1 随包版本）。
+- **客户端 Remote 键迁移**：`src/client/index.js` 优先读取 0.4 的 `remote:<namespace>`，读不到再回退旧 `remote.<namespace>`，同一产物继续支持旧宿主；同步更新 `src/host/typert.js` 注释与 `tests/typert.test.js` 注释。
+- 文档基线同步：README 中英、`docs/reference/compatibility.md`、`docs/reference/architecture.md`、`docs/reference/native-alignment.md`、`docs/testing.md`。
+
+### Verified
+
+- 隔离 `DSH_HOME` 的 0.4.0-alpha.1 scratch profile 实机：仅放宽 `engines.dsh` 后宿主激活成功；`/api/usage/contract` 返回 `ok`（`channel.transport = remote`，`registered 5 endpoints`）；`/api/usage/query` 返回 `ok`；`/api/usage/prices` 写入成功并在查询中生效。
+- 官方 `validateTypertManifest` 接受 5 个 invocation；真实 cordis 4.2.2-alpha.3 + `dsh-typert-registry` 0.4.0-alpha.1 注册通过；客户端 bundle 在真实 cordis 上加载并注册 `locale` 与 4 个槽位（`settings.section`、`settings.section.icon`、`conversation.composer.dock`、`plugins.detail.section`）。
+- `npm test` → 270/270；`check-docs`、产物审计通过；页面实点由用户验收。
+
 ## [0.7.4] - 2026-12-15
 
 **跟随内核 `0.3.0-rc.1 → 0.3.0-rc.2` 的基线对账版本。插件代码与 `engines.dsh` 均未改动**：现行范围 `>=0.2.1-rc.3 <0.4.0-0` 已覆盖 rc.2 与将来的 0.3.0 正式版（semver 7.8.5 实测：rc.2 → true、0.3.0 → true、0.4.0-rc.1 → false）。

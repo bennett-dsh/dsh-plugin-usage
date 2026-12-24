@@ -26,8 +26,9 @@ const HANDLERS = new Map([
   ['contract', () => ({ package: USAGE_SERVICE, names: [] })],
 ])
 
-test('the namespace is the package name, because the client key is remote.<namespace>', () => {
-  // dsh-api-gateway client `remoteServiceKey(namespace) = 'remote.' + namespace`.
+test('the namespace is the package name, because the client key is remote:<namespace>', () => {
+  // dsh-api-gateway client `remoteServiceKey(namespace)` is `'remote:' + namespace`
+  // since 0.4; older hosts used `'remote.' + namespace`.
   // Writing an endpoint name here mounts a service nobody can reach.
   const contribution = typertContribution(ENDPOINTS)
   assert.equal(USAGE_SERVICE, 'dsh-plugin-usage')
