@@ -88,6 +88,12 @@ test('live sessions are driven by the event feed, not by a poll', () => {
   assert.ok(!/LIVE_POLL_MS/.test(src), 'no 2 s live poll');
 });
 
+test('the host injects the timer service under its 0.4.0-alpha.2+ key', () => {
+  const src = read('src/host/index.js');
+  assert.match(src, /export const inject = \['std:timer'\]/, 'DSH 0.4.0-alpha.2 moved the timer service to std:timer');
+  assert.ok(!/export const inject = \['timer'\]/.test(src), 'the old timer service key no longer activates on 0.4');
+});
+
 test('the stylesheet has exactly one copy, inside the client body', () => {
   // A second `src/client/styles.js` existed and had drifted: 104 selectors the
   // live CSS has were missing from it and 9 it carried no longer exist, so editing

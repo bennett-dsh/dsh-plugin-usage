@@ -31,7 +31,7 @@
 
 | 端 | 类型 | 服务 | 缺席时 |
 | --- | --- | --- | --- |
-| host | 硬依赖（`inject`） | `timer` | 不会 apply |
+| host | 硬依赖（`inject`） | `std:timer`（0.4.0-alpha.2 起；此前为 `timer`） | 不会 apply |
 | host | 可选（`ctx.inject` 子级） | `typert` | 落回 Fetch 通道 |
 | host | 可选（`ctx.inject` 子级） | `connection` | 不挂 Fetch/legacy 路由 |
 | host | 运行时探测（`ctx.get`） | `settings` / `sessionPersistence` / `logger` | 配置只在内存生效 / 不扫持久化会话 / 退回 console |

@@ -3,6 +3,45 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.6] - 2026-12-27
+
+**跟随内核 `0.4.0-alpha.1 → 0.4.0-rc.1` 的兼容版本：迁移 timer 服务键到 `std:timer` 并收紧下限，依赖对齐到 cordis 4.3.0 / schemastery 3.21.0。**
+
+### Changed
+
+- **timer 服务迁移**：`src/host/index.js` 的 `inject` 从 `['timer']` 改为 `['std:timer']`。官方在
+  `0.4.0-alpha.2` 把 timer 服务键迁移到 `std:timer`，旧键在 0.4.0-rc.1 上找不到提供方——
+  `include:usage` 会静默停在 `fiberPhase: pending`，宿主半不 apply、设置页入口消失。
+- **`engines.dsh`：`>=0.2.1-rc.3 <0.5.0-0` → `>=0.4.0-alpha.2 <0.5.0-0`**。这是真实支持范围
+  收窄（`std:timer` 自 `0.4.0-alpha.2` 才随包）；`0.4.0-alpha.1` 及更早宿主继续使用 0.7.4
+  （或未发布的 0.7.5 本地版）。上界仍为 `<0.5.0-0`。
+- **`dsh.verifiedAgainst`：`0.4.0-alpha.1` → `0.4.0-rc.1`**。
+- **依赖版本对齐**：`@deepseek-ai/schemastery` `~3.19.0` → `~3.21.0`；devDependencies 的
+  `@deepseek-ai/cordis` `~4.1.0` → `~4.3.0`；peer 范围增加 `~4.2.2-alpha.4` 与 `~4.3.0`
+  （分别对应 0.4.0-alpha.2/alpha.3 与 0.4.0-rc.1 随包版本）。
+- **折叠对账 fixture 重录**：对 `0.4.0-rc.1` 的 `@deepseek-ai/dsh-token-meter` 重跑
+  `scripts/fold-parity-fixture.mjs`，`expected` 四个计数（1860 / 340 / 5910 / 100）不变，
+  只更新 provenance 的版本与日期。
+- 新增 `tests/native-hygiene.test.js` 门禁钉住 `std:timer` 注入键；同步更新 README 中英、
+  `docs/reference/compatibility.md`、`docs/reference/architecture.md`、
+  `docs/reference/native-alignment.md`、`docs/testing.md`，并记录经验
+  [13 · timer 服务迁移到 std:timer](docs/experience/13-timer服务迁移到std-timer.md)。
+
+### Verified
+
+- 迁移指南逐项核对 `v0.4.0-alpha.1`、`v0.4.0-alpha.2`、`v0.4.0-alpha.3`：直接命中的只有
+  `cordis-std-timer`（timer 服务键）与 `llm-type-map-declarations`（只影响 TypeScript 的
+  `declare module '@deepseek-ai/dsh-llm'`，本插件是 JS 且没有此类声明）；其余项不涉及
+  `sessionPersistence`、`session/event`、`Config` Schema、`ctx.typert.register`、client 的
+  `slots` / `locale` / `configForms` 或 patch 行 `usage`。
+- 本机 0.4.0-rc.1 分发物：`npm run verify:typert` → 官方 `validateTypertManifest` 接受 5 端点；
+  `npm run verify:remote` → 真实 cordis 4.3.0 + `dsh-typert-registry` 0.4.0-rc.1 下 7/7 PASS。
+- 真实 cordis 4.3.0 + `cordis-plugin-timer` 1.4.0 隔离激活：`ctx.get('std:timer')` 存在、
+  `ctx.get('timer')` 为 `undefined`；`include:usage` 对应 fiber 从等待变为 ACTIVE（state=2）。
+- `npm test` → **271/271**；`check-docs` 30 篇；产物审计 `RESULT: PASS`；fold-parity 重录通过对账。
+- 页面实点（设置页 / pill / 详情页求星行 / 定价匹配）待用户重启 DSH 后确认；本机 0.4.0-rc.1
+  运行实例的 `include:usage` 在改文件前为 `pending`，重启加载新构建后应变为 `active`。
+
 ## [0.7.5] - 2026-12-24
 
 **跟随内核 `0.3.0-rc.2 → 0.4.0-alpha.1` 的兼容版本：放宽 `engines.dsh` 上界并迁移 Remote 关联服务键。插件 API 面经 0.4 实机验证，无需重写。**

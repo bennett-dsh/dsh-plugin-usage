@@ -101,8 +101,9 @@ The plugin folds usage events already persisted in DSH session logs; it does not
 
 ## Compatibility
 
-- DSH `>=0.2.1-rc.3 <0.5.0-0` (`engines.dsh`; verified against `0.4.0-alpha.1` with 270 unit tests, the official typert validation and real cordis/registry registration, client slot registration and a live host run), Node ≥ 22
-- The settings nav icon uses the official `settings.section.icon` (0.2.2-rc.1): the registration id must equal the section id (`token-stats`); earlier kernels lack the slot and fall back to the official gear, with everything else unchanged
+- DSH `>=0.4.0-alpha.2 <0.5.0-0` (`engines.dsh`; verified against `0.4.0-rc.1` with 271 unit tests, the official typert validation, real cordis 4.3.0 + registry registration, fold parity and host activation), Node ≥ 22
+- Starting with 0.7.6 the floor is `0.4.0-alpha.2`: DSH 0.4.0-alpha.2 moved the timer service key from `timer` to `std:timer`, and the plugin now injects `std:timer` per the official upgrade guide; hosts at `0.4.0-alpha.1` or older should stay on 0.7.4/0.7.5 (0.7.5 unpublished)
+- The degradation notes below apply to kernels supported by 0.7.5 and earlier: the settings nav icon uses the official `settings.section.icon` (0.2.2-rc.1): the registration id must equal the section id (`token-stats`); earlier kernels lack the slot and fall back to the official gear, with everything else unchanged
 - The plugin-detail star nudge uses the official `plugins.detail.section` (0.2.2-rc.1); earlier kernels simply omit that line
 - The composer cost pill needs the 0.2.1 `conversation.composer.dock`: 0.2.0 has no such slot; a failed injection logs a warning and leaves the settings page untouched
 - Earlier hosts keep the `Session.events` / `readFrom` fallback path

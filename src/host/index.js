@@ -43,7 +43,7 @@ import { clearFetchedTable, readFetchedTable, writeFetchedTable } from './refere
 import { fetchReferenceTable } from './reference-refresh.js';
 
 export const name = 'usage-host';
-export const inject = ['timer'];
+export const inject = ['std:timer'];
 
 /**
  * Durable overrides + currency + the user's confirmed model matches,
