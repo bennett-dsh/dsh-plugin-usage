@@ -101,7 +101,7 @@ The plugin folds usage events already persisted in DSH session logs; it does not
 
 ## Compatibility
 
-- DSH `>=0.4.0-alpha.2 <0.5.0-0` (`engines.dsh`; verified against `0.4.0-rc.1` with 271 unit tests, the official typert validation, real cordis 4.3.0 + registry registration, fold parity and host activation), Node ≥ 22
+- DSH `>=0.4.0-alpha.2 <0.5.0-0` (`engines.dsh`; verified against `0.4.0-rc.2` with 272 unit tests, the official typert validation, real cordis 4.3.0 + registry registration, fold parity and host activation), Node ≥ 22
 - Starting with 0.7.6 the floor is `0.4.0-alpha.2`: DSH 0.4.0-alpha.2 moved the timer service key from `timer` to `std:timer`, and the plugin now injects `std:timer` per the official upgrade guide; hosts at `0.4.0-alpha.1` or older should stay on 0.7.4/0.7.5 (0.7.5 unpublished)
 - The degradation notes below apply to kernels supported by 0.7.5 and earlier: the settings nav icon uses the official `settings.section.icon` (0.2.2-rc.1): the registration id must equal the section id (`token-stats`); earlier kernels lack the slot and fall back to the official gear, with everything else unchanged
 - The plugin-detail star nudge uses the official `plugins.detail.section` (0.2.2-rc.1); earlier kernels simply omit that line

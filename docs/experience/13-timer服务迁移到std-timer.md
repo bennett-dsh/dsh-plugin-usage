@@ -37,6 +37,15 @@ DSH 升到 `0.4.0-rc.1` 后，`dsh-plugin-usage` 仍显示已安装且启用，�
 - 升级 DSH 时不能只看「有没有报错」：`fiberPhase: pending` 也是服务键断层的信号，先跑
   `plugin_manager list_plugins` 与两个契约门，再查迁移指南。
 
+## 追加（2027-01-01）：0.4.0-rc.2 复核
+
+- 内核升到 `0.4.0-rc.2`（外壳 `2.0.32-next`，仍为 cordis 4.3.0 / timer 1.4.0 / schemastery 3.21.0 / React 19.3.1）：
+  0.7.6 的代码与声明无需改动，`engines.dsh = >=0.4.0-alpha.2 <0.5.0-0` 直接覆盖。用真 cordis 4.3.0 + timer 1.4.0
+  挂实际 `lib/host/index.js`：`inject=['timer']` 的 apply 不调用；`['std:timer']` 调用且无异常。
+- 客户端再补一条门禁（271 → 272）：必须按 `['remote:' + service, 'remote.' + service]` 的顺序查找，防止回退到旧 `.` 键优先。
+- 0.4.0-rc.2 对账：`verify:typert` 5 端点、`verify:remote` 7/7、fold-parity 数值不变、`npm test` 272/272、
+  `check-docs` 30 篇、产物审计 PASS → `dsh.verifiedAgainst` 抬到 `0.4.0-rc.2`，发 `0.7.7`（纯基线补丁）。
+
 ## 日期
 
 2026-12-27（0.7.6）

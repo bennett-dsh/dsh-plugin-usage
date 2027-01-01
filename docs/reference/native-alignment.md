@@ -10,7 +10,7 @@ npm 安装的 `@deepseek-ai/*` 包）。引用的符号与行号都来自该分�
 | 项 | 值 |
 |---|---|
 | 首次取证 | `0.2.1-rc.3` |
-| 当前基线 | `0.4.0-rc.1`（2026-12-27 对账：官方 `validateTypertManifest` 5 端点 OK；真实 cordis 4.3.0 + dsh-typert-registry 0.4.0-rc.1 注册通过；fold-parity 重录数值不变；真实 cordis 4.3.0 + cordis-plugin-timer 1.4.0 宿主激活通过；271/271 单测） |
+| 当前基线 | `0.4.0-rc.2`（2027-01-01 对账：官方 `validateTypertManifest` 5 端点 OK；真实 cordis 4.3.0 + dsh-typert-registry 0.4.0-rc.2 注册通过；fold-parity 重录数值不变；真实 cordis 4.3.0 + cordis-plugin-timer 1.4.0 宿主激活通过；272/272 单测） |
 | `engines.dsh` | `>=0.4.0-alpha.2 <0.5.0-0` —— 0.7.6 起 timer 服务迁到 `std:timer`（0.4.0-alpha.2 首次随包），更早宿主不再支持；上界的 `-0` 后缀用于放行 0.4.x 预发布并堵住 0.5.0 的预发布（见 [compatibility.md](compatibility.md)） |
 
 ---

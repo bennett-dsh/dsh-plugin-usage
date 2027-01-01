@@ -3,6 +3,24 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.7] - 2027-01-01
+
+**跟随内核 `0.4.0-rc.1 → 0.4.0-rc.2` 的基线对账版本。代码无需改动**：0.7.6 已经完成 `std:timer` 与 `remote:<namespace>` 迁移，`engines.dsh = >=0.4.0-alpha.2 <0.5.0-0` 覆盖 `0.4.0-rc.2`（内核 `app-boot/lib/index.js:1424` 判定仍为 `includePrerelease: true`）。
+
+### Changed
+
+- **`dsh.verifiedAgainst`：`0.4.0-rc.1` → `0.4.0-rc.2`**（桌面外壳 `2.0.32-next`；cordis 4.3.0 / schemastery 3.21.0 / React 19.3.1 均未变）。
+- **官方折叠对账重录**（`0.4.0-rc.2` 的 `@deepseek-ai/dsh-token-meter`）：四个计数仍为 `1860 / 340 / 5910 / 100`，逐字节不变；只更新 provenance 里的版本与日期。
+- **新增门禁**（`tests/native-hygiene.test.js`，271 → 272）：客户端必须先尝试 0.4 的 `remote:<namespace>` 键、再回退旧 `remote.<namespace>`（`for (const key of ['remote:' + service, 'remote.' + service])`）。
+- 文档同步（README 中英 / compatibility / native-alignment / testing / 经验 13 追加）；`package-lock.json` 版本对齐 0.7.7。
+
+### Verified
+
+- 0.4.0-rc.2 迁移向导（`v0.3.0-rc.2` → `v0.4.0-rc.2` 共 7 个目录 58 项）逐项核对：触及本插件的两项（`cordis-std-timer`、`cordis-associate-colon`）已在 0.7.6 迁移；其余不涉及本插件使用的面（`ctx.on` 无布尔 prepend、`transcript-width-variables` 两个变量 0 命中、`SessionPersistence` 消费方不受影响、未用 `session/page` 与 `create`）。
+- 新分发物复核：四个 `dsh.client.inject` 包仍为 `0.4.0-rc.2`；`settings.section.icon`（ui-settings-general）、`conversation.composer.dock`（ui-conversation、ui-chat）、`plugins.detail.section`（ui-plugin-manager）、`configForms`（`super(ctx, 'configForms')`）、`__ModuleLoader__.load`、`session/event` 的 `[session, event]` 参数形状仍在；JSONL 持久化仍带 `inheritedEventCount` 与 `read(offset)`。
+- `npm run prepublishOnly`：build / `npm test` **272/272**、`check-docs` 30 篇、产物审计 `RESULT: PASS`；`verify:typert` → 5 端点 OK；`verify:remote` → 7/7 PASS。
+- 真 cordis 4.3.0 + timer 1.4.0 挂载实探针：旧键 `inject=['timer']` 的 apply 不调用，新键 `['std:timer']` 正常调用且无异常。
+
 ## [0.7.6] - 2026-12-27
 
 **跟随内核 `0.4.0-alpha.1 → 0.4.0-rc.1` 的兼容版本：迁移 timer 服务键到 `std:timer` 并收紧下限，依赖对齐到 cordis 4.3.0 / schemastery 3.21.0。**

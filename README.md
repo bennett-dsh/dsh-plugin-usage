@@ -101,7 +101,7 @@ DeepSeek 的两个型号按高峰/空闲两档计价：**北京时间周一至�
 
 ## 兼容性
 
-- DSH `>=0.4.0-alpha.2 <0.5.0-0`（`engines.dsh`；在 `0.4.0-rc.1` 上验证过 271 项单测、官方 typert 校验、真实 cordis 4.3.0 + registry 注册、fold 对账与宿主激活），Node ≥ 22
+- DSH `>=0.4.0-alpha.2 <0.5.0-0`（`engines.dsh`；在 `0.4.0-rc.2` 上验证过 272 项单测、官方 typert 校验、真实 cordis 4.3.0 + registry 注册、fold 对账与宿主激活），Node ≥ 22
 - 0.7.6 起下限抬到 `0.4.0-alpha.2`：官方在 0.4.0-alpha.2 把 timer 服务键从 `timer` 改为 `std:timer`，本插件按升级指南改用 `std:timer`；`0.4.0-alpha.1` 及更早宿主请继续用 0.7.4/0.7.5（0.7.5 未发布）
 - 以下降级行为适用于 0.7.5 及之前的旧内核：设置页导航图标走官方 `settings.section.icon`（0.2.2-rc.1）：注册 id 必须等于 section id（`token-stats`）；更早的内核没有这个槽，行内图标退化成官方齿轮，其余功能不变
 - 插件详情页求星行走官方 `plugins.detail.section`（0.2.2-rc.1）：更早的内核没有这个槽，页面只是少一行

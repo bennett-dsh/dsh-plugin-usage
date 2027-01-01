@@ -164,3 +164,16 @@ test('the client inject list names only packages this bundle actually uses', () 
   );
   assert.equal(new Set(inject).size, inject.length, 'no duplicate inject names');
 });
+
+test('the client tries the 0.4 colon Remote key before the legacy dot key', () => {
+  // DSH 0.4 / cordis 4.3 keys each Remote face as `remote:<namespace>`
+  // (dsh-api-gateway client remoteServiceKey). The legacy `remote.<namespace>`
+  // stays as a fallback for hosts inside engines.dsh's 0.4.0-alpha.2 floor,
+  // but the colon spelling must be the one tried first.
+  const client = read('src/client/index.js');
+  assert.match(
+    client,
+    /\['remote:' \+ service, 'remote\.' \+ service\]/,
+    "client must try 'remote:' + service before the legacy 'remote.' + service",
+  );
+});
